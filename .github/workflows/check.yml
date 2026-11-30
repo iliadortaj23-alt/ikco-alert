@@ -1,3 +1,4 @@
+
 name: IKCO Monitor
 
 on:
@@ -5,6 +6,9 @@ on:
 
   schedule:
     - cron: "*/5 * * * *"
+
+permissions:
+  contents: write
 
 jobs:
   check:
@@ -27,5 +31,13 @@ jobs:
         env:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           CHAT_ID: ${{ secrets.CHAT_ID }}
+          IKCO_API_KEY: ${{ secrets.IKCO_API_KEY }}
         run: |
           python check.py
+
+      - name: Save monitoring data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || (git commit -m "Update monitoring data" && git push)
