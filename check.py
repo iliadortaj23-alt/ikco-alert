@@ -34,6 +34,7 @@ def send_message(message):
     response.raise_for_status()
 
 
+
 def get_circulars():
     response = requests.get(
         API_URL,
@@ -41,7 +42,11 @@ def get_circulars():
         timeout=30
     )
 
-    response.raise_for_status()
+    if response.status_code != 200:
+        raise Exception(
+            f"HTTP Status: {response.status_code}\n"
+            f"Server Response: {response.text[:1500]}"
+        )
 
     result = response.json()
 
@@ -54,6 +59,7 @@ def get_circulars():
         raise Exception("Invalid API response: data is not a list")
 
     return data
+
 
 
 def main():
